@@ -17,6 +17,8 @@ const EnvSchema = z.object({
     .transform((v) => v === 'true'),
 
   SUPABASE_URL: z.string().url(),
+  /** Origin put in signed file URLs; set it when clients can't reach SUPABASE_URL (e.g. a phone on the LAN). */
+  SUPABASE_PUBLIC_URL: z.string().url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 

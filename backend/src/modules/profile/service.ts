@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
 import { Profile } from '../../entities';
 import { badRequest, notFound } from '../../lib/errors';
-import { BUCKETS, SIGNED_URL_TTL_SECONDS, supabaseAdmin } from '../../lib/supabase';
+import { BUCKETS, SIGNED_URL_TTL_SECONDS, supabaseAdmin, publicFileUrl } from '../../lib/supabase';
 import type { ProfileDto, UserListItem } from './schemas';
 
 const AVATAR_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -66,6 +66,6 @@ export class ProfileService {
   private async signedAvatarUrl(path: string | null): Promise<string | null> {
     if (!path) return null;
     const { data } = await supabaseAdmin.storage.from(BUCKETS.avatars).createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-    return data?.signedUrl ?? null;
+    return data ? publicFileUrl(data.signedUrl) : null;
   }
 }
