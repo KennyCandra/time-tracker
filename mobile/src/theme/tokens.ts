@@ -11,8 +11,9 @@ export interface Palette {
   textSecondary: string;
   textMuted: string;
 
+  /** Text on solid primary / break fills. */
+  onAccent: string;
   primary: string;
-  primaryPressed: string;
   primarySoft: string;
   primaryOnSoft: string;
 
@@ -42,8 +43,8 @@ const light: Palette = {
   textSecondary: '#475569',
   textMuted: '#64748B',
 
+  onAccent: '#FFFFFF',
   primary: '#1D4ED8',
-  primaryPressed: '#1E3A8A',
   primarySoft: '#DBEAFE',
   primaryOnSoft: '#1E40AF',
 
@@ -73,8 +74,8 @@ const dark: Palette = {
   textSecondary: '#A3B0C5',
   textMuted: '#7C8AA3',
 
-  primary: '#3B82F6',
-  primaryPressed: '#2563EB',
+  onAccent: '#FFFFFF',
+  primary: '#2563EB',
   primarySoft: '#1E2A4A',
   primaryOnSoft: '#93C5FD',
 
