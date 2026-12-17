@@ -4,7 +4,7 @@ import { api, errorMessage } from './client'
 import type { Correction, EntriesQuery, NewShift, Shift, ShiftChanges, SummaryQuery } from './types'
 
 /** Every query key in one place, nested so a prefix invalidates a whole family. */
-export const queryKeys = {
+const queryKeys = {
   users: ['users'],
   entries: {
     all: ['entries'],
@@ -103,13 +103,29 @@ export function useUpdateShift() {
   })
 }
 
+interface ShiftCopy {
+  userId: string
+  userName: string
+  plannedStart: string
+  plannedEnd: string
+  location: string | null
+}
+
 export interface CopyWeekResult {
   sourceFrom: string
   sourceTo: string
   attempted: number
   created: number
-  clashes: { shift: Shift; message: string }[]
+  clashes: (ShiftCopy & { message: string })[]
 }
+
+const copyOneWeekLater = (shift: Shift): ShiftCopy => ({
+  userId: shift.userId,
+  userName: shift.userName,
+  plannedStart: shiftDays(shift.plannedStart, 7),
+  plannedEnd: shiftDays(shift.plannedEnd, 7),
+  location: shift.location,
+})
 
 /** Re-creates last week's active shifts one week later. Each POST stands alone, so clashes don't block the rest. */
 export function useCopyLastWeek() {
@@ -117,23 +133,16 @@ export function useCopyLastWeek() {
   return useMutation({
     mutationFn: async (week: string): Promise<CopyWeekResult> => {
       const source = await queryClient.fetchQuery(shiftWeekQuery(addDays(week, -7)))
-      const shifts = source.shifts.filter((shift) => !shift.cancelledAt)
+      const copies = source.shifts.filter((shift) => !shift.cancelledAt).map(copyOneWeekLater)
       const results = await Promise.allSettled(
-        shifts.map((shift) =>
-          api.post('/shifts/', {
-            body: {
-              userId: shift.userId,
-              plannedStart: shiftDays(shift.plannedStart, 7),
-              plannedEnd: shiftDays(shift.plannedEnd, 7),
-              location: shift.location,
-            },
-          }),
+        copies.map(({ userId, plannedStart, plannedEnd, location }) =>
+          api.post('/shifts/', { body: { userId, plannedStart, plannedEnd, location } }),
         ),
       )
       const clashes = results.flatMap((result, i) =>
-        result.status === 'rejected' ? [{ shift: shifts[i]!, message: errorMessage(result.reason) }] : [],
+        result.status === 'rejected' ? [{ ...copies[i]!, message: errorMessage(result.reason) }] : [],
       )
-      return { sourceFrom: source.from, sourceTo: source.to, attempted: shifts.length, created: shifts.length - clashes.length, clashes }
+      return { sourceFrom: source.from, sourceTo: source.to, attempted: copies.length, created: copies.length - clashes.length, clashes }
     },
     onSettled: () => invalidateShiftData(queryClient),
   })

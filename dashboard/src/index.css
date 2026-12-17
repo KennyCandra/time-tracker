@@ -94,3 +94,25 @@
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+
+/* Data tables share one look (design: DashEntries / DashShifts). */
+@layer components {
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-sm;
+  }
+  .data-table :where(th, td) {
+    @apply border-b border-line/60 px-3.5 py-3 text-left align-middle;
+  }
+  .data-table thead th {
+    @apply border-line bg-subtle text-xs font-semibold tracking-wide text-fg-muted uppercase;
+  }
+  .data-table tbody th {
+    @apply font-semibold;
+  }
+  .data-table tbody tr:last-child > * {
+    @apply border-b-0;
+  }
+  .data-table tfoot :where(th, td) {
+    @apply border-t border-b-0 border-line font-bold;
+  }
+}
