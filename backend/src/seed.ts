@@ -32,6 +32,9 @@ const USERS: SeedUser[] = [
 
 /** Account used live in the demo video — gets history but no entry today. */
 const DEMO_EMPLOYEE = 'employee@demo.com';
+/** Clocked in 6 h 10 min ago with no break, so the break-rule warning shows right away. */
+const BREAK_DEMO_EMPLOYEE = 'sara@demo.com';
+const BREAK_DEMO_WORKED_MINUTES = 6 * 60 + 10;
 const PAST_DAYS = 14;
 const FUTURE_DAYS = 7;
 const WEEKEND_DOW = new Set([5, 6]); // Friday, Saturday
@@ -111,6 +114,13 @@ async function seedSchedule(profiles: Map<string, Profile>) {
         stats.shifts++;
 
         if (offset > 0) continue; // future: plan only
+        if (offset === 0 && u.email === BREAK_DEMO_EMPLOYEE) {
+          const clockIn = new Date(now.getTime() - minutes(BREAK_DEMO_WORKED_MINUTES));
+          await tx.save(tx.create(TimeEntry, { userId: profile.id, shiftId: shift.id, clockIn }));
+          stats.entries++;
+          stats.openNow++;
+          continue;
+        }
         if (offset === 0 && (u.email === DEMO_EMPLOYEE || now < plannedStart)) continue;
         if (offset < 0 && rand() < 0.05) continue; // occasional absence
 
@@ -205,6 +215,7 @@ async function main() {
   console.log('\nSeed complete:', stats);
   console.log(`\nLogins (password: ${env.SEED_PASSWORD})`);
   for (const u of USERS) console.log(`  ${u.role.padEnd(8)} ${u.email}`);
+  console.log(`\n${BREAK_DEMO_EMPLOYEE} is clocked in with no break, past the 6 h break rule.`);
 }
 
 main().catch(async (err) => {
