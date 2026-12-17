@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -30,9 +31,8 @@ export function AvatarPicker({ name, url }: AvatarPickerProps) {
     if (result.canceled || !asset) return;
 
     const form = new FormData();
-    // React Native's FormData uploads a local file given { uri, name, type }; the DOM typings only know Blob.
-    const file = { uri: asset.uri, name: asset.fileName ?? 'avatar.jpg', type: asset.mimeType ?? 'image/jpeg' };
-    form.append('file', file as unknown as Blob);
+    // Expo's fetch only uploads Blob-like files: expo-file-system's File reads the picked image's bytes.
+    form.append('file', new File(asset.uri));
     upload.mutate(form);
   };
 
