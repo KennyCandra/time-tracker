@@ -18,7 +18,7 @@ export const queryKeys = {
   current: ['time-entries', 'current'] as const,
   myEntries: ['time-entries', 'my'] as const,
   myEntriesInRange: (range: DayRange) => [...queryKeys.myEntries, 'range', range] as const,
-  myEntriesHistory: () => [...queryKeys.myEntries, 'history'] as const,
+  myEntriesHistory: ['time-entries', 'my', 'history'] as const,
   myShifts: ['shifts', 'my'] as const,
   myShiftsInRange: (range: DayRange) => [...queryKeys.myShifts, range] as const,
 };
@@ -90,9 +90,10 @@ export function useMyEntries(range: DayRange) {
   });
 }
 
-export function useEntryHistory() {
+export function useEntryHistory(enabled: boolean) {
   return useInfiniteQuery({
-    queryKey: queryKeys.myEntriesHistory(),
+    queryKey: queryKeys.myEntriesHistory,
+    enabled,
     queryFn: ({ pageParam }) =>
       api.get('/time-entries/my', { query: { page: pageParam, pageSize: HISTORY_PAGE_SIZE } }),
     initialPageParam: 1,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -7,9 +7,9 @@ import { spacing } from '@/theme/tokens';
 
 interface ScreenProps {
   children: ReactNode;
-  /** Scrollable content with pull to refresh. Omit for screens that manage their own list. */
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** Set to false for screens that render their own list; children then fill the safe area unpadded. */
   scroll?: boolean;
 }
 
@@ -31,11 +31,18 @@ export function Screen({ children, onRefresh, refreshing = false, scroll = true 
           {children}
         </ScrollView>
       ) : (
-        <View style={styles.content}>{children}</View>
+        children
       )}
     </SafeAreaView>
   );
 }
+
+/** Shared with screens that render their own list, so every screen has the same gutters. */
+export const screenPadding = {
+  paddingHorizontal: spacing.xl,
+  paddingTop: spacing.xxl,
+  paddingBottom: spacing.lg,
+} as const;
 
 const styles = StyleSheet.create({
   safe: {
@@ -44,8 +51,6 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     gap: 16,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.lg,
+    ...screenPadding,
   },
 });
