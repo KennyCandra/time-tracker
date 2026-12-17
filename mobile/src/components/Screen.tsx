@@ -3,7 +3,6 @@ import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { spacing } from '@/theme/tokens';
 
 interface ScreenProps {
   children: ReactNode;
@@ -39,9 +38,9 @@ export function Screen({ children, onRefresh, refreshing = false, scroll = true 
 
 /** Shared with screens that render their own list, so every screen has the same gutters. */
 export const screenPadding = {
-  paddingHorizontal: spacing.xl,
-  paddingTop: spacing.xxl,
-  paddingBottom: spacing.lg,
+  paddingHorizontal: 20,
+  paddingTop: 28,
+  paddingBottom: 16,
 } as const;
 
 const styles = StyleSheet.create({

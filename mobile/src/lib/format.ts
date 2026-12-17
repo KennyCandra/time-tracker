@@ -4,7 +4,7 @@
  * the API uses for its `from` / `to` query parameters.
  */
 
-export const TIME_ZONE = 'Africa/Cairo';
+const TIME_ZONE = 'Africa/Cairo';
 const LOCALE = 'en-GB';
 
 /** A calendar day in the company timezone, e.g. `2026-12-17`. */

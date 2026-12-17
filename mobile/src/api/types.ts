@@ -31,5 +31,4 @@ export type ClockOutResult = ResponseOf<'/time-entries/clock-out', 'post'>;
 export type BreakCheck = ClockOutResult['breakCheck'];
 export type BreakRule = CurrentStatus['breakRules'][number];
 export type TimeEntry = ClockOutResult['entry'];
-export type EntryPage = ResponseOf<'/time-entries/my', 'get'>;
 export type Shift = ResponseOf<'/shifts/my', 'get'>[number];
