@@ -1,3 +1,4 @@
+import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 /** Line icons from the design canvas (24×24, 2px stroke). */
@@ -65,7 +66,7 @@ export type IconName = keyof typeof glyphs;
 
 interface IconProps {
   name: IconName;
-  color: string;
+  color: ColorValue;
   size?: number;
 }
 
