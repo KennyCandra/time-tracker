@@ -111,5 +111,12 @@ BEFORE_BREAK=$(python3 -c "from datetime import datetime, timedelta; print((date
 check "clock-out before a break → 400 (was 500)" 400 "$(status -XPATCH "$API/time-entries/$PAST_ID" "${A[@]}" -H 'content-type: application/json' -d "{\"clockOut\":\"$BEFORE_BREAK\",\"note\":\"Smoke: invalid\"}")"
 check "clock-out before clock-in → 400 (DB constraint)" 400 "$(status -XPATCH "$API/time-entries/$PAST_ID" "${A[@]}" -H 'content-type: application/json' -d "{\"clockOut\":\"2000-01-01T00:00:00Z\",\"note\":\"Smoke: invalid\"}")"
 
+echo "Approval order"
+SARA_ID=$(curl -s "$API/users" "${A[@]}" | json "[u['id'] for u in d if u['email']=='sara@demo.com'][0]")
+read -r NEWEST OLDEST < <(curl -s "$API/time-entries?userId=$SARA_ID&pageSize=100" "${A[@]}" | json "' '.join((lambda u: [u[0]['id'], u[-1]['id']])([i for i in d['items'] if i['clockOut'] and i['status']!='approved']))")
+check "newer entry flagged as blocked" True "$(curl -s "$API/time-entries?userId=$SARA_ID&pageSize=100" "${A[@]}" | json "next(i['approvalBlocked'] for i in d['items'] if i['id']=='$NEWEST')")"
+check "approve out of order → 409" 409 "$(status -XPATCH "$API/time-entries/$NEWEST/approve" "${A[@]}")"
+check "approve oldest first → 200" 200 "$(status -XPATCH "$API/time-entries/$OLDEST/approve" "${A[@]}")"
+
 echo; echo "$pass passed, $fail failed"
 [[ $fail -eq 0 ]]

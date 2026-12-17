@@ -157,6 +157,9 @@ async function seedSchedule(profiles: Map<string, Profile>) {
           stats.corrected++;
         }
 
+        // The demo employee's history is fully approved, so the entry recorded live can be approved on camera.
+        if (u.email === DEMO_EMPLOYEE) status = 'approved';
+
         const entry = await tx.save(
           tx.create(TimeEntry, { userId: profile.id, shiftId: shift.id, clockIn, clockOut, status, ...correction }),
         );

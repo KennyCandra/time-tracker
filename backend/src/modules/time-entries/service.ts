@@ -1,7 +1,7 @@
-import { DataSource, EntityManager, IsNull, Not, SelectQueryBuilder } from 'typeorm';
+import { DataSource, EntityManager, IsNull, LessThan, Not, SelectQueryBuilder } from 'typeorm';
 import { Break, BreakRule, Profile, Shift, TimeEntry, TimeEntryMetrics } from '../../entities';
-import { formatLocalTime, localDayBounds, todayInAppTz } from '../../lib/dates';
-import { queryOne } from '../../lib/db';
+import { formatLocalDay, formatLocalTime, localDayBounds, todayInAppTz } from '../../lib/dates';
+import { query, queryOne } from '../../lib/db';
 import { badRequest, conflict, notFound } from '../../lib/errors';
 import { pageMeta } from '../../lib/schemas';
 import { checkBreakRules, type BreakCheck } from '../../lib/time';
@@ -17,7 +17,7 @@ function breakToDto(b: Pick<Break, 'id' | 'startAt' | 'endAt'>): BreakDto {
   return { id: b.id, startAt: b.startAt, endAt: b.endAt };
 }
 
-function entryToDto(e: LoadedEntry): TimeEntryDto {
+function entryToDto(e: LoadedEntry, approvalBlocked: boolean): TimeEntryDto {
   const m = e.metrics;
   return {
     id: e.id,
@@ -31,6 +31,7 @@ function entryToDto(e: LoadedEntry): TimeEntryDto {
     correctionNote: e.correctionNote,
     breaks: [...e.breaks].sort((a, b) => a.startAt.getTime() - b.startAt.getTime()).map(breakToDto),
     unscheduled: m.unscheduled,
+    approvalBlocked,
     metrics: {
       grossMinutes: m.grossMinutes,
       breakMinutes: m.breakMinutes,
@@ -54,7 +55,7 @@ export class TimeEntryService {
       this.breakRules(),
     ]);
 
-    const dto = entry ? entryToDto(entry as LoadedEntry) : null;
+    const [dto = null] = entry ? await this.toDtos([entry as LoadedEntry]) : [];
     return {
       serverTime: new Date(),
       entry: dto,
@@ -185,14 +186,22 @@ export class TimeEntryService {
   }
 
   async approve(entryId: string): Promise<TimeEntryDto> {
-    const repo = this.db.getRepository(TimeEntry);
-    // Guarded update: a running entry can't be approved.
-    const { affected } = await repo.update({ id: entryId, clockOut: Not(IsNull()) }, { status: 'approved' });
-    if (!affected) {
-      throw (await repo.existsBy({ id: entryId }))
-        ? conflict('Cannot approve an entry that is still running')
-        : notFound('Time entry not found');
-    }
+    await this.db.transaction(async (tx) => {
+      const entry = await tx.findOne(TimeEntry, { where: { id: entryId }, relations: { user: true } });
+      if (!entry) throw notFound('Time entry not found');
+      if (!entry.clockOut) throw conflict('Cannot approve an entry that is still running');
+
+      // Approvals go in order: the oldest unapproved finished entry of this employee first.
+      const earlier = await tx.findOne(TimeEntry, {
+        select: { id: true, clockIn: true },
+        where: { userId: entry.userId, status: Not('approved'), clockOut: Not(IsNull()), clockIn: LessThan(entry.clockIn) },
+        order: { clockIn: 'ASC' },
+      });
+      if (earlier) {
+        throw conflict(`Approve ${entry.user?.name ?? 'this employee'}'s earlier entry from ${formatLocalDay(earlier.clockIn)} first`);
+      }
+      await tx.update(TimeEntry, { id: entry.id }, { status: 'approved' });
+    });
     return this.getDto(entryId);
   }
 
@@ -211,7 +220,27 @@ export class TimeEntryService {
   private async getDto(id: string): Promise<TimeEntryDto> {
     const entry = await this.entryQuery().where('e.id = :id', { id }).getOne();
     if (!entry) throw notFound('Time entry not found');
-    return entryToDto(entry as LoadedEntry);
+    const [dto] = await this.toDtos([entry as LoadedEntry]);
+    return dto!;
+  }
+
+  /**
+   * Entries are approved in order per employee: one is blocked while an earlier
+   * finished entry of the same employee is still unapproved. One query per page.
+   */
+  private async toDtos(entries: LoadedEntry[]): Promise<TimeEntryDto[]> {
+    if (entries.length === 0) return [];
+    const blocked = await query<{ id: string }>(
+      this.db,
+      `select e.id from time_entries e
+        where e.id = any($1::uuid[])
+          and exists (select 1 from time_entries earlier
+                       where earlier.user_id = e.user_id and earlier.clock_in < e.clock_in
+                         and earlier.clock_out is not null and earlier.status <> 'approved')`,
+      [entries.map((e) => e.id)],
+    );
+    const blockedIds = new Set(blocked.map((b) => b.id));
+    return entries.map((e) => entryToDto(e, blockedIds.has(e.id)));
   }
 
   private async breakRules() {
@@ -245,6 +274,6 @@ export class TimeEntryService {
       .skip((page - 1) * pageSize)
       .take(pageSize)
       .getManyAndCount();
-    return { items: rows.map((r) => entryToDto(r as LoadedEntry)), ...pageMeta(page, pageSize, total) };
+    return { items: await this.toDtos(rows as LoadedEntry[]), ...pageMeta(page, pageSize, total) };
   }
 }

@@ -32,6 +32,8 @@ export const TimeEntryDto = z.object({
   breaks: z.array(BreakDto),
   /** No planned shift was linked — admin forgot to plan, or extra work. */
   unscheduled: z.boolean(),
+  /** True while an earlier finished entry of the same employee is unapproved: approve that one first. */
+  approvalBlocked: z.boolean(),
   metrics: EntryMetricsDto,
 });
 
