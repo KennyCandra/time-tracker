@@ -42,7 +42,7 @@ export default function HistoryScreen() {
         <Text variant="title" accessibilityRole="header">
           History
         </Text>
-        <SegmentedControl label="Range" options={VIEWS} value={view} onChange={setView} />
+        <SegmentedControl label="Range" options={VIEWS} value={view} onChange={setView} style={styles.viewSwitch} />
       </View>
       {view === 'week' && (
         <WeekSummary
@@ -106,6 +106,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  viewSwitch: {
+    width: 150,
   },
   loading: {
     marginTop: 40,
