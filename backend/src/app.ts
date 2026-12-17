@@ -2,7 +2,14 @@ import 'reflect-metadata';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
-import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from 'fastify-type-provider-zod';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
 import type { DataSource } from 'typeorm';
 import { env } from './config/env';
 import authPlugin from './plugins/auth';
@@ -60,6 +67,18 @@ export async function buildApp(db: DataSource): Promise<FastifyInstance> {
   await app.register(cors, { origin: env.CORS_ORIGINS, methods: ['GET', 'POST', 'PATCH', 'OPTIONS'] });
   await app.register(multipart);
   await app.register(authPlugin);
+
+  // OpenAPI generated from the Zod route schemas: browse at /docs; `npm run openapi`
+  // writes openapi.json, which the mobile app and dashboard generate their types from.
+  await app.register(swagger, {
+    openapi: {
+      info: { title: 'Time Tracker API', version: '1.0.0' },
+      components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
+      security: [{ bearer: [] }],
+    },
+    transform: jsonSchemaTransform,
+  });
+  await app.register(swaggerUi, { routePrefix: '/docs' });
 
   app.decorate('services', buildServices(db));
 

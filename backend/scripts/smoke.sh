@@ -27,6 +27,10 @@ E=(-H "authorization: Bearer $EMP"); A=(-H "authorization: Bearer $ADM")
 check "employee role claim" employee "$(curl -s "$API/auth/me" "${E[@]}" | json "d['role']")"
 check "admin role claim"    admin    "$(curl -s "$API/auth/me" "${A[@]}" | json "d['role']")"
 check "employee → admin route 403" 403 "$(status "$API/time-entries" "${E[@]}")"
+RT=$(curl -s -XPOST "$API/auth/login" -H 'content-type: application/json' -d "{\"email\":\"employee@demo.com\",\"password\":\"$PASSWORD\"}" | json "d['session']['refreshToken']")
+NEW=$(curl -s -XPOST "$API/auth/refresh" -H 'content-type: application/json' -d "{\"refreshToken\":\"$RT\"}" | json "d['accessToken']")
+check "refresh → working token" employee "$(curl -s "$API/auth/me" -H "authorization: Bearer $NEW" | json "d['role']")"
+check "bad refresh token → 401" 401 "$(status -XPOST "$API/auth/refresh" -H 'content-type: application/json' -d '{"refreshToken":"nope"}')"
 
 echo "Time clock"
 ENTRY=$(curl -s -XPOST "$API/time-entries/clock-in" "${E[@]}" | json "d['id']")

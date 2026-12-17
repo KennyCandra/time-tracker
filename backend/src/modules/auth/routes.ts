@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ErrorResponse } from '../../lib/schemas';
 import { ProfileDto } from '../profile/schemas';
-import { AuthResponse, ForgotPasswordBody, LoginBody, MessageResponse, RegisterBody } from './schemas';
+import { AuthResponse, ForgotPasswordBody, LoginBody, MessageResponse, RefreshBody, RegisterBody, SessionDto } from './schemas';
 
 export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   const { auth, profiles } = app.services;
@@ -16,6 +16,12 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     '/login',
     { schema: { body: LoginBody, response: { 200: AuthResponse, 401: ErrorResponse } } },
     async (req) => auth.login(req.body),
+  );
+
+  app.post(
+    '/refresh',
+    { schema: { body: RefreshBody, response: { 200: SessionDto, 401: ErrorResponse } } },
+    async (req) => auth.refresh(req.body.refreshToken),
   );
 
   app.post(

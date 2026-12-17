@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0F172A;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #F5F6F8; display: flex; flex-wrap: wrap; align-items: stretch">
+  <aside style="flex: 1 1 232px; max-width: 100%; background: #0F172A; color: #CBD5E1; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <div style="width: 34px; height: 34px; border-radius: 10px; background: #1D4ED8; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6"></path></svg></div>
+      <span class="num" style="font-size: 18px; font-weight: 700; color: #FFFFFF">Time Tracker</span>
+    </div>
+    <nav aria-label="Dashboard" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="DashOverview.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; background: #1E293B; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Dashboard</a>
+      <a href="DashEntries.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; text-decoration: none; font-size: 14px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Time entries<span style="margin-left: auto; font-size: 12px; background: #334155; color: #E2E8F0; padding: 2px 8px; border-radius: 999px">26</span></a>
+      <a href="DashShifts.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; text-decoration: none; font-size: 14px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Shifts &amp; reports</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px; border-top: 1px solid #1E293B">
+      <div style="width: 36px; height: 36px; border-radius: 18px; background: #334155; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">NA</div>
+      <div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #FFFFFF; font-weight: 600">Nour Admin</span><span style="font-size: 12px; color: #94A3B8">Admin</span></div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="num" style="margin: 0; font-size: 28px; font-weight: 700">Overview</h1>
+        <span style="font-size: 14px; color: #475569">Week of 13 – 19 Dec · Africa/Cairo</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #047857; background: #ECFDF5; padding: 8px 12px; border-radius: 999px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #059669"></span>Live</div>
+    </header>
+
+    <section aria-label="Key figures" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E2E8F0">
+        <span style="font-size: 13px; color: #475569; font-weight: 500">Clocked in now</span>
+        <span class="num" style="font-size: 34px; font-weight: 600">4</span>
+        <span style="font-size: 13px; color: #475569">1 on break</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E2E8F0">
+        <span style="font-size: 13px; color: #475569; font-weight: 500">Hours this week</span>
+        <span class="num" style="font-size: 34px; font-weight: 600">167h 18m</span>
+        <span style="font-size: 13px; color: #475569">of 200 h planned</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E2E8F0">
+        <span style="font-size: 13px; color: #475569; font-weight: 500">Overtime this week</span>
+        <span class="num" style="font-size: 34px; font-weight: 600; color: #C2410C">20h 19m</span>
+        <span style="font-size: 13px; color: #475569">across 4 employees</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E2E8F0">
+        <span style="font-size: 13px; color: #475569; font-weight: 500">Late arrivals today</span>
+        <span class="num" style="font-size: 34px; font-weight: 600">1</span>
+        <span style="font-size: 13px; color: #475569">Youssef Adel · 21 min</span>
+      </div>
+    </section>
+
+    <a href="DashEntries.dc.html" style="display: flex; align-items: center; gap: 12px; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 14px; padding: 14px 18px; text-decoration: none; color: #5B21B6; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M10 15h4"></path></svg>
+      <span><strong>2 unscheduled entries this week</strong> — people worked without a planned shift. Review them in Time entries.</span>
+      <span style="margin-left: auto; font-weight: 600; white-space: nowrap">Review →</span>
+    </a>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+      <section style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Who's clocked in</h2><span style="font-size: 12px; color: #475569">updates live</span></div>
+        <div style="display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1F5F9"><div style="width: 36px; height: 36px; border-radius: 18px; background: #DBEAFE; color: #1E3A8A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">SM</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Sara Mostafa</span><span style="font-size: 12px; color: #475569">Cairo HQ · since 07:58</span></div><span class="num" style="font-size: 14px; font-weight: 600">5h 42m</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1F5F9"><div style="width: 36px; height: 36px; border-radius: 18px; background: #DBEAFE; color: #1E3A8A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">MK</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Mariam Khaled</span><span style="font-size: 12px; color: #475569">Maadi Store · since 09:02</span></div><span style="font-size: 12px; font-weight: 600; color: #9A3412; background: #FFEDD5; padding: 3px 9px; border-radius: 999px">On break</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1F5F9"><div style="width: 36px; height: 36px; border-radius: 18px; background: #DBEAFE; color: #1E3A8A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">YA</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Youssef Adel</span><span style="font-size: 12px; color: #475569">New Cairo Branch · since 10:21</span></div><span class="num" style="font-size: 14px; font-weight: 600">3h 19m</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0"><div style="width: 36px; height: 36px; border-radius: 18px; background: #DBEAFE; color: #1E3A8A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">KF</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Karim Fathy</span><span style="font-size: 12px; color: #475569">New Cairo Branch · since 11:56</span></div><span class="num" style="font-size: 14px; font-weight: 600">1h 44m</span></div>
+        </div>
+      </section>
+
+      <section style="flex: 2 1 420px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Hours worked per day</h2><div style="display: flex; gap: 14px; font-size: 12px; color: #475569"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1D4ED8"></span>Worked</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C2410C"></span>Overtime</span></div></div>
+        <div role="img" aria-label="Hours per day: Sun 41 h, Mon 39 h, Tue 44 h, Wed 28 h so far" style="height: 220px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; align-items: end; border-bottom: 1px solid #E2E8F0; padding-bottom: 0">
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%"><div style="height: 12px; background: #C2410C; border-radius: 6px 6px 0 0"></div><div style="height: 160px; background: #1D4ED8"></div></div>
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%"><div style="height: 4px; background: #C2410C; border-radius: 6px 6px 0 0"></div><div style="height: 156px; background: #1D4ED8"></div></div>
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%"><div style="height: 22px; background: #C2410C; border-radius: 6px 6px 0 0"></div><div style="height: 160px; background: #1D4ED8"></div></div>
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%"><div style="height: 112px; background: #93C5FD; border-radius: 6px 6px 0 0"></div></div>
+          <div style="height: 2px; background: #E2E8F0"></div>
+          <div style="height: 2px; background: #E2E8F0"></div>
+          <div style="height: 2px; background: #E2E8F0"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; font-size: 12px; color: #475569; text-align: center"><span>Sun</span><span>Mon</span><span>Tue</span><span style="font-weight: 700; color: #0F172A">Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

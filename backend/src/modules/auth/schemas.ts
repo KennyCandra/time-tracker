@@ -17,6 +17,8 @@ export const LoginBody = z.object({
 
 export const ForgotPasswordBody = z.object({ email: Email });
 
+export const RefreshBody = z.object({ refreshToken: z.string().min(1) });
+
 export const SessionDto = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),

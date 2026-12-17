@@ -46,6 +46,13 @@ export class AuthService {
     return { user: await this.profiles.getDto(data.user.id), session: toSessionDto(data.session) };
   }
 
+  /** Exchange a refresh token for a new session (access tokens last 1 h). */
+  async refresh(refreshToken: string): Promise<SessionDto> {
+    const { data, error } = await createAnonClient().auth.refreshSession({ refresh_token: refreshToken });
+    if (error || !data.session) throw unauthorized('Session expired, please log in again');
+    return toSessionDto(data.session);
+  }
+
   async forgotPassword(email: string): Promise<{ message: string }> {
     const { error } = await createAnonClient().auth.resetPasswordForEmail(email, {
       redirectTo: env.PASSWORD_RESET_REDIRECT_URL,

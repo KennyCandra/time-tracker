@@ -1,0 +1,30 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-16T20:04:42Z" },
+  "title": "Time Tracker UI design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "MobileLogin.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Mobile · Login" },
+    "Main.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Mobile · Clock", "is_interactive": true },
+    "MobileShifts.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Mobile · Shifts" },
+    "MobileHistory.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "Mobile · History" },
+    "DashOverview.dc.html": { "x": 0, "y": 1290, "w": 1440, "h": 900, "title": "Dashboard · Overview", "expand": "fill" },
+    "DashEntries.dc.html": { "x": 1520, "y": 1290, "w": 1440, "h": 900, "title": "Dashboard · Time entries", "expand": "fill" },
+    "DashShifts.dc.html": { "x": 3040, "y": 1290, "w": 1440, "h": 1000, "title": "Dashboard · Shifts & reports", "expand": "fill" }
+  },
+  "order": [
+    "Main.dc.html",
+    "MobileLogin.dc.html",
+    "MobileShifts.dc.html",
+    "MobileHistory.dc.html",
+    "DashOverview.dc.html",
+    "DashEntries.dc.html",
+    "DashShifts.dc.html"
+  ],
+  "notes": {
+    "mobileTitle": { "x": 0, "y": -300, "text": "Mobile app · Expo", "kind": "title1", "maxW": 1800 },
+    "dashTitle": { "x": 0, "y": 990, "text": "Admin dashboard · React + Tailwind", "kind": "title1", "maxW": 4480 }
+  },
+  "designSystems": []
+}
