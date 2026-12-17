@@ -16,5 +16,13 @@ export function createAnonClient(): SupabaseClient {
   return createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, serverOptions);
 }
 
+/**
+ * Signed URLs carry their signature in the token, not the host, so the origin can
+ * be swapped for one the client can reach (no-op when SUPABASE_PUBLIC_URL is unset).
+ */
+export function publicFileUrl(signedUrl: string): string {
+  return env.SUPABASE_PUBLIC_URL ? signedUrl.replace(env.SUPABASE_URL, env.SUPABASE_PUBLIC_URL) : signedUrl;
+}
+
 export const BUCKETS = { avatars: 'avatars', exports: 'exports' } as const;
 export const SIGNED_URL_TTL_SECONDS = 60 * 60;
