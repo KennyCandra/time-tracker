@@ -764,6 +764,7 @@ export interface paths {
                                     endAt: string | null;
                                 }[];
                                 unscheduled: boolean;
+                                approvalBlocked: boolean;
                                 metrics: {
                                     grossMinutes: number;
                                     breakMinutes: number;
@@ -883,6 +884,7 @@ export interface paths {
                                 endAt: string | null;
                             }[];
                             unscheduled: boolean;
+                            approvalBlocked: boolean;
                             metrics: {
                                 grossMinutes: number;
                                 breakMinutes: number;
@@ -978,6 +980,7 @@ export interface paths {
                                     endAt: string | null;
                                 }[];
                                 unscheduled: boolean;
+                                approvalBlocked: boolean;
                                 metrics: {
                                     grossMinutes: number;
                                     breakMinutes: number;
@@ -1156,6 +1159,7 @@ export interface paths {
                                     endAt: string | null;
                                 }[];
                                 unscheduled: boolean;
+                                approvalBlocked: boolean;
                                 metrics: {
                                     grossMinutes: number;
                                     breakMinutes: number;
@@ -1251,6 +1255,7 @@ export interface paths {
                                     endAt: string | null;
                                 }[];
                                 unscheduled: boolean;
+                                approvalBlocked: boolean;
                                 metrics: {
                                     grossMinutes: number;
                                     breakMinutes: number;
@@ -1353,6 +1358,7 @@ export interface paths {
                                 endAt: string | null;
                             }[];
                             unscheduled: boolean;
+                            approvalBlocked: boolean;
                             metrics: {
                                 grossMinutes: number;
                                 breakMinutes: number;
@@ -1462,6 +1468,7 @@ export interface paths {
                                 endAt: string | null;
                             }[];
                             unscheduled: boolean;
+                            approvalBlocked: boolean;
                             metrics: {
                                 grossMinutes: number;
                                 breakMinutes: number;

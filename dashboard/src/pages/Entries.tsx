@@ -129,6 +129,12 @@ function EntryRow({ entry, isCorrecting, onCorrect }: { entry: TimeEntry; isCorr
   const toast = useToast()
   const { breakMinutes, workedMinutes } = entry.metrics
   const isOpenToday = localParts(entry.clockIn).day === today()
+  // Entries are approved in order per employee; the API flags the ones still waiting on an earlier entry.
+  const approveHint = !entry.clockOut
+    ? 'A running entry cannot be approved'
+    : entry.approvalBlocked
+      ? `Approve ${entry.userName}'s earlier entries first`
+      : undefined
 
   const onApprove = () =>
     approve.mutate(entry.id, {
@@ -156,22 +162,25 @@ function EntryRow({ entry, isCorrecting, onCorrect }: { entry: TimeEntry; isCorr
         <EntryFlags entry={entry} />
       </td>
       <td>
-        <div className="flex justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
           <Button size="sm" onClick={onCorrect} disabled={isCorrecting}>
             {isCorrecting ? 'Correcting…' : 'Correct'}
           </Button>
           {entry.status === 'approved' ? (
             <Badge tone="live">Approved</Badge>
           ) : (
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={onApprove}
-              disabled={!entry.clockOut || approve.isPending}
-              title={entry.clockOut ? undefined : 'A running entry cannot be approved'}
-            >
-              {approve.isPending ? 'Approving…' : 'Approve'}
-            </Button>
+            <>
+              {entry.approvalBlocked && entry.clockOut && <span className="text-xs text-fg-muted">Earlier first</span>}
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={onApprove}
+                disabled={approveHint !== undefined || approve.isPending}
+                title={approveHint}
+              >
+                {approve.isPending ? 'Approving…' : 'Approve'}
+              </Button>
+            </>
           )}
         </div>
       </td>
