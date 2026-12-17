@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand colours from the approved design. They read well on both themes. */
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-num: 'Space Grotesk', Inter, system-ui, sans-serif;
+
+  --color-ink: #0f172a;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-overtime: #c2410c;
+  --color-unscheduled: #6d28d9;
+  --color-danger: #b91c1c;
+  --color-live: #059669;
+}
+
+/* Semantic surface and tint tokens: they switch with the theme, so components never need `dark:`. */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-overtime-soft: var(--overtime-soft);
+  --color-overtime-fg: var(--overtime-fg);
+  --color-unscheduled-soft: var(--unscheduled-soft);
+  --color-unscheduled-fg: var(--unscheduled-fg);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--danger-fg);
+  --color-live-soft: var(--live-soft);
+  --color-live-fg: var(--live-fg);
+}
+
+:root {
+  --ground: #f5f6f8;
+  --surface: #ffffff;
+  --subtle: #f8fafc;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --fg: #0f172a;
+  --fg-muted: #475569;
+
+  --primary-soft: #eff6ff;
+  --primary-fg: #1e3a8a;
+  --overtime-soft: #ffedd5;
+  --overtime-fg: #9a3412;
+  --unscheduled-soft: #f5f3ff;
+  --unscheduled-fg: #6d28d9;
+  --danger-soft: #fee2e2;
+  --danger-fg: #b91c1c;
+  --live-soft: #ecfdf5;
+  --live-fg: #047857;
+
+  color-scheme: light;
+}
+
+.dark {
+  --ground: #0b1120;
+  --surface: #111827;
+  --subtle: #1a2333;
+  --line: #1f2937;
+  --line-strong: #374151;
+  --fg: #e2e8f0;
+  --fg-muted: #94a3b8;
+
+  --primary-soft: rgb(29 78 216 / 0.18);
+  --primary-fg: #93c5fd;
+  --overtime-soft: rgb(194 65 12 / 0.2);
+  --overtime-fg: #fdba74;
+  --unscheduled-soft: rgb(109 40 217 / 0.18);
+  --unscheduled-fg: #c4b5fd;
+  --danger-soft: rgb(185 28 28 / 0.2);
+  --danger-fg: #fca5a5;
+  --live-soft: rgb(5 150 105 / 0.18);
+  --live-fg: #6ee7b7;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-fg antialiased;
+  }
+}
+
+@utility num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
