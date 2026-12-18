@@ -105,7 +105,6 @@ export class TimeEntryService {
   }
 
   async startBreak(userId: string, entryId: string): Promise<BreakDto> {
-    // Guarded insert: only into this user's still-open entry. FOR UPDATE waits on a concurrent clock-out.
     const created = await queryOne<BreakDto>(
       this.db,
       `insert into breaks (time_entry_id, start_at)
