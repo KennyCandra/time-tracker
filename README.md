@@ -13,7 +13,7 @@ A time clock for employees, a REST API and an admin dashboard, connected as one 
 ## Videos
 
 - Walkthrough (4–5 min): _link to be added_
-- Strength Showcase, Backend (2–3 min): _link to be added_
+- Strength Showcase, Backend (2–3 min): https://drive.google.com/file/d/1M5Zs9RF52zMw9C8-z8iNnen5sqOqipwJ/view?usp=sharing
 
 ## Run it locally
 
