@@ -9,3 +9,5 @@ build/
 .expo/
 mobile/ios/
 mobile/android/
+# Local agent worktrees
+.claude/worktrees/
