@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useCorrectEntry } from '../../api/hooks'
 import type { TimeEntry } from '../../api/types'
 import { Button } from '../../components/Button'
-import { Field, FormError, Input, Textarea } from '../../components/Form'
+import { Field, FormError, Textarea } from '../../components/Form'
+import { DateTimeInput } from '../../components/TimeInput'
 import { useToast } from '../../components/useToast'
 import { formatDate, formatTimeRange, formatWeekday } from '../../lib/format'
 import { fromDateTimeInput, toDateTimeInput } from '../../lib/time'
@@ -50,12 +51,12 @@ export function CorrectionPanel({ entry, onClose }: { entry: TimeEntry; onClose(
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+        <div className="flex flex-col gap-2.5">
           <Field label="Clock in">
-            <Input type="datetime-local" required className="num" value={clockIn} onChange={(e) => setClockIn(e.target.value)} />
+            <DateTimeInput label="Clock in" required value={clockIn} onChange={setClockIn} />
           </Field>
           <Field label="Clock out">
-            <Input type="datetime-local" className="num" value={clockOut} min={clockIn} onChange={(e) => setClockOut(e.target.value)} />
+            <DateTimeInput label="Clock out" value={clockOut} minDay={clockIn.split('T')[0]} onChange={setClockOut} />
           </Field>
         </div>
 

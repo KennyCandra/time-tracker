@@ -4,6 +4,7 @@ import type { Shift } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Field, FormError, Input, Select } from '../../components/Form'
 import { Modal } from '../../components/Modal'
+import { TimeInput } from '../../components/TimeInput'
 import { useToast } from '../../components/useToast'
 import { formatDay } from '../../lib/format'
 import { addDays, localParts, toZonedIso } from '../../lib/time'
@@ -77,10 +78,10 @@ export function ShiftModal({ draft, onClose }: { draft: ShiftDraft; onClose(): v
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Start">
-            <Input type="time" required className="num" value={start} onChange={(e) => setStart(e.target.value)} />
+            <TimeInput label="Start" required value={start} onChange={setStart} />
           </Field>
           <Field label="End" hint={overnight ? 'Ends the next day' : undefined}>
-            <Input type="time" required className="num" value={end} onChange={(e) => setEnd(e.target.value)} />
+            <TimeInput label="End" required value={end} onChange={setEnd} />
           </Field>
         </div>
         <Field label="Location (optional)">

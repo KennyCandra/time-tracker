@@ -52,7 +52,7 @@ export function toZonedIso(day: string, time: string): string {
   return `${day}T${time}:00${offset}`
 }
 
-/** Value for an `<input type="datetime-local">`, in Cairo time. */
+/** Value for a `DateTimeInput`, in Cairo time. */
 export function toDateTimeInput(instant: string): string {
   const { day, time } = localParts(instant)
   return `${day}T${time}`
