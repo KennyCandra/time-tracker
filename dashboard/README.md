@@ -85,12 +85,12 @@ TanStack Query caches all server data. Query keys are defined once in `hooks.ts`
 
 `useLiveUpdates()` runs once inside the dashboard layout:
 
-1. It lazily loads supabase-js and creates a client with session persistence turned off. Auth stays in the backend.
-2. It calls `supabase.realtime.setAuth(accessToken)` with the admin's token, and calls it again whenever the session store changes (that is, after each token refresh).
-3. It subscribes to `postgres_changes` on `public.time_entries`. Row-level security allows admins to read every row because the JWT carries `user_role`. Each change invalidates the entry, KPI and report queries.
+1. It lazily loads supabase-js and creates a client that reads the admin's token from our session store. Auth stays in the backend.
+2. It waits for `supabase.realtime.setAuth()` to load that token before subscribing, and calls it again whenever the session store changes (that is, after each token refresh).
+3. It subscribes to `postgres_changes` on `time_entries`, `breaks` and `shifts`. Row-level security allows admins to read every row because the JWT carries `user_role`. Each change invalidates the queries that depend on it.
 4. The channel status drives the Live indicator on the overview.
 
-Break rows are not in the Realtime publication (see `BACKEND_REQUESTS.md`), so the KPIs also refetch every 60 s as a fallback.
+The KPIs also refetch every 60 s, as a fallback for dropped connections.
 
 ## Decisions
 

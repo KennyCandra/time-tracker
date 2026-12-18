@@ -30,7 +30,7 @@ export function invalidateEntryData(queryClient: QueryClient) {
 }
 
 /** Shifts drive the week grid plus planned hours and lateness in reports. */
-function invalidateShiftData(queryClient: QueryClient) {
+export function invalidateShiftData(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.reports.all }),
@@ -55,7 +55,7 @@ export function useEntries(query: EntriesQuery) {
 }
 
 export function useKpis() {
-  // Realtime pushes entry changes; the interval is a fallback for break changes and dropped connections.
+  // Realtime pushes changes; the interval is a fallback for dropped connections.
   return useQuery({ queryKey: queryKeys.reports.kpis, queryFn: () => api.get('/reports/kpis'), refetchInterval: 60_000 })
 }
 

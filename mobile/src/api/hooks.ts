@@ -102,15 +102,26 @@ export function useEntryHistory(enabled: boolean) {
 }
 
 /** Clock actions change both the live status and the entry lists. */
+export function invalidateEntryData(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.current }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.myEntries }),
+  ]);
+}
+
+/** The live status carries today's shift, so it changes along with the shift list. */
+export function invalidateShiftData(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.current }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.myShifts }),
+  ]);
+}
+
 function useTimeEntryMutation<TResult, TVariables = void>(mutationFn: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.current }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.myEntries }),
-      ]),
+    onSettled: () => invalidateEntryData(queryClient),
   });
 }
 

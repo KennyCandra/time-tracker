@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { useLiveUpdates } from '@/lib/realtime';
 import { useShiftReminders } from '@/lib/reminders';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -14,6 +15,7 @@ const tabs: { name: string; title: string; icon: IconName }[] = [
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  useLiveUpdates();
   useShiftReminders();
 
   return (
