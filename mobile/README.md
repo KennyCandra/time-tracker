@@ -24,6 +24,7 @@ TypeScript versions.
 2. Find the Mac's LAN IP (`ipconfig getifaddr en0`) and set it in `.env.local`:
    ```
    EXPO_PUBLIC_API_URL=http://192.168.1.22:3000
+   EXPO_PUBLIC_SUPABASE_URL=http://192.168.1.22:54321
    ```
    `localhost` on a phone means the phone itself, so the LAN IP is required.
 3. Run `npm start` and scan the QR code. After changing `.env.local`, restart with `npx expo start -c`.
@@ -51,7 +52,7 @@ Password for both: `Demo1234!`
 app/                          expo-router routes (screens only)
   _layout.tsx                 providers (Query, Auth, Theme, fonts) and the auth gate
   (auth)/login|register|forgot
-  (tabs)/_layout.tsx          tab bar; keeps shift reminders in sync
+  (tabs)/_layout.tsx          tab bar; live updates and reminders
   (tabs)/index.tsx            Clock
   (tabs)/shifts.tsx           Shifts
   (tabs)/history.tsx          History
@@ -66,7 +67,8 @@ src/
   components/                 design-system pieces: Button, Card, Badge, Notice, Screen, ...
   features/<screen>/          components and helpers used by one screen
   lib/format.ts               all date, time and duration formatting (Africa/Cairo)
-  lib/reminders.ts            local shift reminders
+  lib/realtime.ts             live updates over a WebSocket
+  lib/reminders.ts            local shift and break reminders
   theme/                      tokens (light and dark) and ThemeProvider
 ```
 
@@ -94,6 +96,10 @@ src/
   - shows the length of a planned shift, which is the difference between its start and end.
 - **Break-rule feedback** shows `breakCheck` from `/time-entries/current` while clocked in, and the
   `breakCheck` returned by clock-out afterwards.
+- **Live updates.** `useLiveUpdates()` listens to `time_entries`, `breaks` and `shifts` over a Supabase
+  Realtime WebSocket, so an approval, correction or shift change by an admin shows up by itself.
+  Row-level security limits the stream to the employee's own rows. It needs the two
+  `EXPO_PUBLIC_SUPABASE_*` variables; without them the app only uses the refreshes below.
 - **Data freshness.** Clock actions invalidate the live status and every "my entries" query. Queries
   refetch when the app returns to the foreground, and the live status also refetches every minute.
   Pull to refresh only shows its spinner when the user pulls, not during background refetches.
@@ -104,15 +110,17 @@ src/
 - **Theme.** Light tokens come from the approved canvas. The dark palette keeps the same roles: blue
   for actions, orange for breaks and overtime, and dashed purple for unscheduled entries. The
   preference (System / Light / Dark) is saved on the device.
-- **Shift reminders (bonus).** After sign-in, and whenever shifts are refetched, local
-  notifications are rescheduled for 10 minutes before each upcoming shift starts and ends (the
-  next 14 days). Old reminders are cancelled first. A short explanation is shown once before the
-  system permission prompt. Real push needs backend support, described in
+- **Reminders (bonus).** Local notifications are scheduled for 10 minutes before each upcoming shift
+  starts and ends (the next 14 days), and for the moment a break is due while clocked in. Break
+  reminders follow the live status: starting a break or clocking out removes them, and ending a break
+  schedules them again from the time worked. A short explanation is shown once before the system
+  permission prompt. Real push needs backend support, described in
   [BACKEND_REQUESTS.md](./BACKEND_REQUESTS.md).
+- **Loading states** are skeletons shaped like the screen they stand in for, so the layout doesn't jump.
 
 ## Known gaps
 
-- On a phone, the avatar image does not load while the backend signs URLs with
-  `127.0.0.1` (see BACKEND_REQUESTS.md). The upload itself works.
+- To see avatars on a phone, set `SUPABASE_PUBLIC_URL` in `backend/.env` to the Mac's LAN address,
+  because a phone can't load `127.0.0.1`.
 - Local notifications work in Expo Go. Remote push would need a development build and the backend
   work described above.

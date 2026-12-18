@@ -19,10 +19,3 @@ Real Expo push would need:
   and a push when a shift is created, changed or cancelled.
 
 The app would then call `Notifications.getExpoPushTokenAsync()` after sign-in and register it.
-
-## 2. Avatar URLs reachable from a phone
-
-`POST /me/avatar` and `GET /auth/me` return signed URLs built from the backend's Supabase URL
-(locally `http://127.0.0.1:54321/...`). A phone on the LAN cannot load `127.0.0.1`, so the avatar
-only shows in the simulator. The backend should sign with a public base URL (for example a
-`SUPABASE_PUBLIC_URL` setting, `http://<LAN IP>:54321` in development).
