@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -10,13 +10,14 @@ interface SegmentedControlProps<T extends string> {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function SegmentedControl<T extends string>({ label, options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ label, options, value, onChange, style }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
 
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.track, { backgroundColor: colors.border }]}>
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.track, { backgroundColor: colors.border }, style]}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -42,7 +43,8 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   segment: {
-    flexGrow: 1,
+    // Equal widths, so a long label can't push its neighbour out of the track.
+    flex: 1,
     height: 36,
     paddingHorizontal: 16,
     borderRadius: 9,
