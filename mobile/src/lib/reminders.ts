@@ -3,14 +3,15 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useMemo } from 'react';
 import { Alert, Platform } from 'react-native';
 
-import { useMyShifts } from '@/api/hooks';
+import { useCurrentStatus, useMyShifts } from '@/api/hooks';
 import type { Shift } from '@/api/types';
+import { upcomingBreaksDue } from '@/features/clock/breakDue';
 
-import { addDays, formatTimeRange, toLocalDay } from './format';
+import { addDays, formatHours, formatTimeRange, toLocalDay } from './format';
 
 /**
- * Local reminders 10 minutes before each upcoming shift starts and ends.
- * They are scheduled on the device from the shift list; real push would need backend support
+ * Local reminders 10 minutes before each upcoming shift starts and ends, and when a break is due.
+ * They are scheduled on the device from API data; real push would need backend support
  * (see BACKEND_REQUESTS.md).
  */
 
@@ -32,7 +33,7 @@ function askPolitely(): Promise<boolean> {
   return new Promise((resolve) =>
     Alert.alert(
       'Shift reminders',
-      'Get a heads-up 10 minutes before each of your shifts starts and ends.',
+      'Get a heads-up 10 minutes before each of your shifts starts and ends, and when a break is due.',
       [
         { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
         { text: 'Turn on', onPress: () => resolve(true) },
@@ -46,7 +47,7 @@ function askPolitely(): Promise<boolean> {
 async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Shift reminders',
+      name: 'Shift and break reminders',
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
@@ -60,34 +61,76 @@ async function ensurePermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-export const cancelShiftReminders = () => Notifications.cancelAllScheduledNotificationsAsync();
+type ReminderKind = 'shift' | 'break';
 
-async function scheduleShiftReminders(shifts: Shift[]): Promise<void> {
-  if (!(await ensurePermission())) return;
-  await cancelShiftReminders();
+interface Reminder {
+  id: string;
+  at: number;
+  title: string;
+  body: string;
+}
 
-  const now = Date.now();
-  const reminders = shifts
+let queue: Promise<void> = Promise.resolve();
+
+/**
+ * Runs scheduling work one step at a time, so two updates can't interleave their cancel and schedule calls.
+ * Reminders are best-effort: a failure must never surface as an app error.
+ */
+function enqueue(task: () => Promise<void>): Promise<void> {
+  queue = queue.then(task).catch(() => undefined);
+  return queue;
+}
+
+export const cancelReminders = () => enqueue(() => Notifications.cancelAllScheduledNotificationsAsync());
+
+/** Replaces every scheduled reminder of one kind, leaving the other kind alone. */
+function replaceReminders(kind: ReminderKind, reminders: Reminder[]): Promise<void> {
+  return enqueue(async () => {
+    const prefix = `${kind}:`;
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(
+      scheduled
+        .filter(({ identifier }) => identifier.startsWith(prefix))
+        .map(({ identifier }) => Notifications.cancelScheduledNotificationAsync(identifier)),
+    );
+
+    if (reminders.length === 0 || !(await ensurePermission())) return;
+    await Promise.all(
+      reminders
+        .filter(({ at }) => at > Date.now())
+        .map(({ id, at, title, body }) =>
+          Notifications.scheduleNotificationAsync({
+            identifier: prefix + id,
+            content: { title, body },
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
+          }),
+        ),
+    );
+  });
+}
+
+function shiftReminders(shifts: Shift[]): Reminder[] {
+  return shifts
     .filter((shift) => !shift.cancelledAt)
     .flatMap((shift) => {
       const details = [formatTimeRange(shift.plannedStart, shift.plannedEnd), shift.location]
         .filter(Boolean)
         .join(' · ');
       return [
-        { at: Date.parse(shift.plannedStart) - LEAD_MS, title: 'Your shift starts in 10 minutes', body: details },
-        { at: Date.parse(shift.plannedEnd) - LEAD_MS, title: 'Your shift ends in 10 minutes', body: 'Remember to clock out.' },
+        {
+          id: `${shift.id}:start`,
+          at: Date.parse(shift.plannedStart) - LEAD_MS,
+          title: 'Your shift starts in 10 minutes',
+          body: details,
+        },
+        {
+          id: `${shift.id}:end`,
+          at: Date.parse(shift.plannedEnd) - LEAD_MS,
+          title: 'Your shift ends in 10 minutes',
+          body: 'Remember to clock out.',
+        },
       ];
-    })
-    .filter((reminder) => reminder.at > now);
-
-  await Promise.all(
-    reminders.map(({ at, title, body }) =>
-      Notifications.scheduleNotificationAsync({
-        content: { title, body },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
-      }),
-    ),
-  );
+    });
 }
 
 /** Keeps reminders in sync with the next two weeks of shifts; reschedules whenever that list is refetched. */
@@ -99,7 +142,22 @@ export function useShiftReminders(): void {
   const { data: shifts, dataUpdatedAt } = useMyShifts(range);
 
   useEffect(() => {
-    // Reminders are best-effort: a scheduling failure must never surface as an app error.
-    if (shifts) scheduleShiftReminders(shifts).catch(() => undefined);
+    if (shifts) void replaceReminders('shift', shiftReminders(shifts));
   }, [shifts, dataUpdatedAt]);
+}
+
+/** Reminds a clocked-in employee when a break is due. Follows the live status, so a break or clock-out updates it. */
+export function useBreakReminders(): void {
+  const { data: status, dataUpdatedAt } = useCurrentStatus();
+
+  useEffect(() => {
+    if (!status) return;
+    const reminders = upcomingBreaksDue(status, dataUpdatedAt).map(({ rule, at }) => ({
+      id: String(rule.minWorkMinutes),
+      at,
+      title: 'Time for a break',
+      body: `You have worked ${formatHours(rule.minWorkMinutes)}. A ${rule.requiredBreakMinutes} min break is required.`,
+    }));
+    void replaceReminders('break', reminders);
+  }, [status, dataUpdatedAt]);
 }

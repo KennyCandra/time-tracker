@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { cancelShiftReminders } from '@/lib/reminders';
+import { cancelReminders } from '@/lib/reminders';
 
 import { sessionStore } from './sessionStore';
 
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isRestoring || isSignedIn) return;
     queryClient.clear();
-    cancelShiftReminders();
+    cancelReminders();
   }, [isRestoring, isSignedIn, queryClient]);
 
   const value = useMemo(
