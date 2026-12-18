@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { useClockIn, useClockOut, useCurrentStatus, useEndBreak, useMe, useMyEntries, useStartBreak } from '@/api/hooks';
 import { Avatar } from '@/components/Avatar';
@@ -11,6 +11,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { BreakRuleNotice } from '@/features/clock/BreakRuleNotice';
 import { ClockCard, type ClockMode } from '@/features/clock/ClockCard';
+import { ClockSkeleton } from '@/features/clock/ClockSkeleton';
 import { elapsedSeconds, liveWorkedSeconds, useServerNow } from '@/features/clock/liveTimer';
 import { summarizeToday } from '@/features/clock/today';
 import { formatDayLong, formatStopwatch, greeting, spanMinutes, toLocalDay } from '@/lib/format';
@@ -36,8 +37,8 @@ export default function ClockScreen() {
 
   if (status.isPending) {
     return (
-      <Screen scroll={false}>
-        <ActivityIndicator style={styles.loading} />
+      <Screen>
+        <ClockSkeleton />
       </Screen>
     );
   }
@@ -165,9 +166,6 @@ export default function ClockScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

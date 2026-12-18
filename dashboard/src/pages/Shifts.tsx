@@ -4,6 +4,7 @@ import type { Shift, TimeEntry, User } from '../api/types'
 import { Button } from '../components/Button'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
+import { TableSkeleton } from '../components/Skeleton'
 import { Table, TableMessage } from '../components/Table'
 import { useToast } from '../components/useToast'
 import { formatDayHeader, formatDayRange, formatDuration, formatTimeRange, firstName } from '../lib/format'
@@ -41,6 +42,7 @@ export function Shifts() {
   const shiftsIn = byUserAndDay(shiftWeek.data?.shifts ?? [], (shift) => shift.plannedStart)
   const unscheduledIn = byUserAndDay(unscheduled.data?.items ?? [], (entry) => entry.clockIn)
   const currentDay = today()
+  const isLoading = users.isPending || shiftWeek.isPending
 
   const goToWeek = (offset: number) => setFilters({ week: offset === 0 ? undefined : addDays(week, offset * 7) })
   const copy = () => copyLastWeek.mutate(week, { onError: (error) => toast.show(error.message, 'error') })
@@ -87,9 +89,9 @@ export function Shifts() {
             </tr>
           </thead>
           <tbody>
-            {(users.isPending || shiftWeek.isPending) && <TableMessage colSpan={8}>Loading shifts…</TableMessage>}
+            {isLoading && <TableSkeleton columns={8} rows={5} rowClassName="h-11" />}
             {shiftWeek.isError && <TableMessage colSpan={8}>{shiftWeek.error.message}</TableMessage>}
-            {employees.map((employee) => (
+            {!isLoading && employees.map((employee) => (
               <tr key={employee.id}>
                 <th scope="row" className="align-top">
                   <EmployeeLabel employee={employee} />

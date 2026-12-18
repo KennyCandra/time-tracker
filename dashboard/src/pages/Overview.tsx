@@ -12,11 +12,12 @@ import { formatDayRange, formatDuration, formatTime } from '../lib/format'
 import { minutesBetween } from '../lib/time'
 import { useNow } from '../lib/useNow'
 import { ChartLegend, HoursChart } from './overview/HoursChart'
+import { ChartSkeleton, OverviewSkeleton } from './overview/OverviewSkeleton'
 
 export function Overview() {
   const kpis = useKpis()
 
-  if (kpis.isPending) return <PageHeader title="Overview" subtitle="Loading…" />
+  if (kpis.isPending) return <OverviewSkeleton />
   if (kpis.isError) return <PageHeader title="Overview" subtitle={kpis.error.message} />
 
   return <OverviewContent kpis={kpis.data} />
@@ -69,7 +70,7 @@ function OverviewContent({ kpis }: { kpis: Kpis }) {
       </div>
 
       <Card title="Hours worked per day" aside={<ChartLegend />}>
-        {summary.data ? <HoursChart weekFrom={week.from} rows={summary.data.rows} /> : <p className="text-sm text-fg-muted">Loading…</p>}
+        {summary.data ? <HoursChart weekFrom={week.from} rows={summary.data.rows} /> : <ChartSkeleton />}
       </Card>
     </>
   )

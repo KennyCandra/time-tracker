@@ -6,6 +6,7 @@ import type { TimeEntry } from '@/api/types';
 import { EmptyState } from '@/components/EmptyState';
 import { Screen, screenPadding } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { ListSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { EntryCard } from '@/features/history/EntryCard';
 import { WeekSummary } from '@/features/history/WeekSummary';
@@ -57,7 +58,7 @@ export default function HistoryScreen() {
   );
 
   const empty = active.isPending ? (
-    <ActivityIndicator style={styles.loading} />
+    <ListSkeleton />
   ) : active.isError ? (
     <EmptyState
       icon="alert"
@@ -109,9 +110,6 @@ const styles = StyleSheet.create({
   },
   viewSwitch: {
     width: 150,
-  },
-  loading: {
-    marginTop: 40,
   },
   footer: {
     marginVertical: 16,

@@ -6,6 +6,7 @@ import { Field, Input, Select } from '../components/Form'
 import { DownloadIcon } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { SegmentedControl } from '../components/SegmentedControl'
+import { TableSkeleton } from '../components/Skeleton'
 import { Table, TableMessage } from '../components/Table'
 import { useToast } from '../components/useToast'
 import { formatDayRange, formatDuration, formatPeriod } from '../lib/format'
@@ -47,7 +48,10 @@ export function Reports() {
 
   const download = () =>
     exportCsv.mutate(query, {
-      onSuccess: ({ blob, filename }) => saveFile(blob, filename ?? `time-report-${period}.csv`),
+      onSuccess: ({ blob, filename }) => {
+        saveFile(blob, filename ?? `time-report-${period}.csv`)
+        toast.show('Report exported as CSV')
+      },
       onError: (error) => toast.show(error.message, 'error'),
     })
 
@@ -103,7 +107,7 @@ export function Reports() {
             </tr>
           </thead>
           <tbody>
-            {summary.isPending && <TableMessage colSpan={COLUMNS}>Loading report…</TableMessage>}
+            {summary.isPending && <TableSkeleton columns={COLUMNS} />}
             {summary.isError && <TableMessage colSpan={COLUMNS}>{summary.error.message}</TableMessage>}
             {summary.data?.rows.length === 0 && <TableMessage colSpan={COLUMNS}>No tracked time in this range.</TableMessage>}
             {summary.data?.rows.map((row) => (

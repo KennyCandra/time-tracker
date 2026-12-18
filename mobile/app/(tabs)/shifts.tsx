@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { queryKeys, useMyShifts } from '@/api/hooks';
 import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
+import { ListSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { ShiftRow } from '@/features/shifts/ShiftRow';
@@ -40,7 +41,7 @@ export default function ShiftsScreen() {
       <WeekSwitcher range={range} offset={weekOffset} onChange={setWeekOffset} />
 
       {shifts.isPending ? (
-        <ActivityIndicator style={styles.loading} />
+        <ListSkeleton />
       ) : shifts.isError ? (
         <EmptyState
           icon="alert"
@@ -74,9 +75,6 @@ export default function ShiftsScreen() {
 const styles = StyleSheet.create({
   header: {
     gap: 4,
-  },
-  loading: {
-    marginTop: 40,
   },
   list: {
     gap: 10,

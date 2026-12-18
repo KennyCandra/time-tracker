@@ -6,6 +6,7 @@ import { Button } from '../components/Button'
 import { Field, Input, Select } from '../components/Form'
 import { PageHeader } from '../components/PageHeader'
 import { SegmentedControl } from '../components/SegmentedControl'
+import { TableSkeleton } from '../components/Skeleton'
 import { Table, TableMessage } from '../components/Table'
 import { useToast } from '../components/useToast'
 import { formatDuration, formatTime, formatWeekday } from '../lib/format'
@@ -94,7 +95,7 @@ export function Entries() {
               </tr>
             </thead>
             <tbody>
-              {entries.isPending && <TableMessage colSpan={COLUMNS}>Loading entries…</TableMessage>}
+              {entries.isPending && <TableSkeleton columns={COLUMNS} />}
               {entries.isError && <TableMessage colSpan={COLUMNS}>{entries.error.message}</TableMessage>}
               {entries.data?.items.length === 0 && <TableMessage colSpan={COLUMNS}>No entries match these filters.</TableMessage>}
               {entries.data?.items.map((entry) => (

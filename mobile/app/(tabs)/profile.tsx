@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { useMe } from '@/api/hooks';
 import { useAuth } from '@/auth/AuthProvider';
@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Text } from '@/components/Text';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
+import { ProfileSkeleton } from '@/features/profile/ProfileSkeleton';
 import { usePullToRefresh } from '@/lib/usePullToRefresh';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
@@ -39,7 +40,7 @@ export default function ProfileScreen() {
       </Text>
 
       {me.isPending ? (
-        <ActivityIndicator style={styles.loading} />
+        <ProfileSkeleton />
       ) : me.isError ? (
         <EmptyState
           icon="alert"
@@ -83,9 +84,6 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    marginTop: 40,
-  },
   identity: {
     alignItems: 'center',
     gap: 16,
