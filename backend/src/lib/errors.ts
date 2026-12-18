@@ -17,7 +17,6 @@ export const forbidden = (message = 'You do not have access to this resource') =
 export const notFound = (message = 'Resource not found') => new AppError(404, message);
 export const conflict = (message: string) => new AppError(409, message);
 
-/** Body shape every error response uses: `{ statusCode, error, message }`. */
 export interface ErrorBody {
   statusCode: number;
   error: string;
@@ -30,11 +29,6 @@ export function errorBody(statusCode: number, message: string): ErrorBody {
 
 export const SHIFT_OVERLAP_MESSAGE = 'This shift overlaps another shift of the same employee';
 
-/**
- * Database constraints are the single source of truth for data integrity.
- * This maps each one to the HTTP error clients see, so services never
- * re-check or catch them individually.
- */
 const CONSTRAINT_ERRORS: Record<string, [status: number, message: string]> = {
   shifts_no_overlap: [409, SHIFT_OVERLAP_MESSAGE],
   shifts_max_length: [400, 'A shift can be at most 16 h'],
@@ -46,7 +40,6 @@ const CONSTRAINT_ERRORS: Record<string, [status: number, message: string]> = {
   breaks_valid_range: [400, 'A break must end after it starts'],
 };
 
-/** unique (23505), exclusion (23P01), check (23514) violations. */
 const CONSTRAINT_CODES = new Set(['23505', '23P01', '23514']);
 
 export function pgConstraintError(err: unknown): AppError | null {

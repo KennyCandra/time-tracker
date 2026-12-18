@@ -7,16 +7,13 @@ export const PaginationQuery = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
-/** Calendar day in the app timezone, e.g. `2026-12-16`. */
 export const DateString = z.iso.date();
 
-/** Optional inclusive day range; every list/report query uses this one shape. */
 export const DateRangeQuery = z.object({
   from: DateString.optional(),
   to: DateString.optional(),
 });
 
-/** `.refine(...fromBeforeTo)` on any schema built on DateRangeQuery. */
 export const fromBeforeTo: [(q: { from?: string; to?: string }) => boolean, { message: string; path: string[] }] = [
   (q) => !q.from || !q.to || q.from <= q.to,
   { message: '`from` must be on or before `to`', path: ['from'] },

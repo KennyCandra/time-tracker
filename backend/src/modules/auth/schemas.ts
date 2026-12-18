@@ -28,7 +28,6 @@ export const SessionDto = z.object({
 
 export const AuthResponse = z.object({
   user: ProfileDto,
-  /** Null when the project requires email confirmation before first login. */
   session: SessionDto.nullable(),
 });
 

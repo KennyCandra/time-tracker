@@ -104,7 +104,9 @@ async function seedSchedule(profiles: Map<string, Profile>) {
 
       for (let offset = -PAST_DAYS; offset <= FUTURE_DAYS; offset++) {
         const day = addDays(today, offset);
-        if (!isWorkday(day)) continue;
+        // The demo accounts always get a shift today, so the demo works on a weekend too.
+        const demoToday = offset === 0 && (u.email === DEMO_EMPLOYEE || u.email === BREAK_DEMO_EMPLOYEE);
+        if (!isWorkday(day) && !demoToday) continue;
 
         const plannedStart = localTime(day, u.shift[0]);
         const plannedEnd = localTime(day, u.shift[1]);

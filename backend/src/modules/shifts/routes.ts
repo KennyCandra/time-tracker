@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { ErrorResponse, IdParams } from '../../lib/schemas';
 import { AllShiftsQuery, CreateShiftBody, MyShiftsQuery, ShiftDto, UpdateShiftBody } from './schemas';
 
-/** /shifts — employee. */
 export const shiftRoutes: FastifyPluginAsyncZod = async (app) => {
   const { shifts } = app.services;
   app.addHook('preHandler', app.authenticate);
@@ -13,7 +12,6 @@ export const shiftRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 };
 
-/** /shifts — admin / manager. */
 export const shiftAdminRoutes: FastifyPluginAsyncZod = async (app) => {
   const { shifts } = app.services;
   app.addHook('preHandler', app.requireAdmin);

@@ -47,7 +47,6 @@ export class ProfileService {
     if (file.data.byteLength > MAX_AVATAR_BYTES) throw badRequest('Avatar must be 2 MB or smaller');
 
     const profile = await this.getById(userId);
-    // Folder per user matches the storage RLS policy `(foldername(name))[1] = auth.uid()`.
     const path = `${userId}/${randomUUID()}.${ext}`;
 
     const { error } = await supabaseAdmin.storage

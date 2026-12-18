@@ -1,15 +1,9 @@
-/**
- * Break-rule evaluation. Pure, no I/O. Worked/break minutes come from the
- * `time_entry_metrics` view — the only place entry metrics are calculated.
- */
-
 export interface BreakRuleLike {
   minWorkMinutes: number;
   requiredBreakMinutes: number;
 }
 
 export interface BreakCheck {
-  /** The strictest rule that applies to the worked time, or null if none applies. */
   rule: BreakRuleLike | null;
   met: boolean;
   missingMinutes: number;

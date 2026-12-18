@@ -55,7 +55,6 @@ export async function buildApp(db: DataSource): Promise<FastifyInstance> {
   const app = Fastify({
     logger: {
       level: process.env.NODE_ENV === 'test' ? 'silent' : 'info',
-      // Never log credentials or tokens.
       redact: ['req.headers.authorization', 'req.body.password'],
     },
   }).withTypeProvider<ZodTypeProvider>();

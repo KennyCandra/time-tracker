@@ -37,7 +37,6 @@ export async function verifyAccessToken(token: string): Promise<AuthUser> {
     return {
       id: payload.sub,
       email: typeof payload.email === 'string' ? payload.email : null,
-      // `user_role` is added by the custom access token hook (see Init migration).
       role: isRole(payload.user_role) ? payload.user_role : 'employee',
     };
   } catch (err) {
